@@ -7,14 +7,14 @@ Neovim configuration (Lua + Nix flake).
 ### Run directly
 
 ```sh
-nix run github:rudesome/rudesome.nvim#neovim
+nix run git+https://git.rudesome.nl/rudesome/rudesome.nvim#neovim
 ```
 
 ### Add as flake input
 
 ```nix
 inputs = {
-  rudesome-nvim.url = "github:rudesome/rudesome.nvim";
+  rudesome-nvim.url = "git+https://git.rudesome.nl/rudesome/rudesome.nvim";
 };
 ```
 
