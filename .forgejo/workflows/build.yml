@@ -1,0 +1,34 @@
+name: build
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+# darwin builds run on GitHub (.github/workflows/darwin.yml) via the Forgejo push mirror
+jobs:
+  build-linux:
+    runs-on: native
+    env:
+      NIX_CONFIG: |
+        extra-substituters = https://cache.rudesome.nl/cache?priority=41 https://nix-community.cachix.org?priority=42
+        extra-trusted-public-keys = cache:uz+4bhhavVggsidftGM12+XGcuWdaFM1/ou1w5whovc= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - default
+          - neovim
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: build and push
+        run: |
+          nix run --inputs-from . nixpkgs#attic-client -- \
+            login cache https://cache.rudesome.nl ${{ secrets.ATTIC_TOKEN }}
+          nix run --inputs-from . nixpkgs#attic-client -- watch-store cache &
+          WATCH_PID=$!
+          nix build '.#packages.x86_64-linux.${{ matrix.package }}'
+          nix run --inputs-from . nixpkgs#attic-client -- push cache result -j 2
+          kill $WATCH_PID || true
