@@ -5,11 +5,11 @@ local function setup_keymaps()
       local buf = args.buf
       local map = vim.keymap.set
 
-      map("n", "gd", vim.lsp.buf.definition,  { buffer = buf, desc = "LSP definition" })
-      map("n", "gD", vim.lsp.buf.declaration, { buffer = buf, desc = "LSP declaration" })
+      map("n", "gd", vim.lsp.buf.definition,  { buf = buf, desc = "LSP definition" })
+      map("n", "gD", vim.lsp.buf.declaration, { buf = buf, desc = "LSP declaration" })
       map("n", "<leader>f", function()
         vim.lsp.buf.format({ async = true })
-      end, { buffer = buf, desc = "LSP format" })
+      end, { buf = buf, desc = "LSP format" })
 
       local client = vim.lsp.get_client_by_id(args.data.client_id)
       if client and client:supports_method("textDocument/documentHighlight") then
@@ -17,13 +17,13 @@ local function setup_keymaps()
 
         vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
           group    = group,
-          buffer   = buf,
+          buf      = buf,
           callback = vim.lsp.buf.document_highlight,
         })
 
         vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
           group    = group,
-          buffer   = buf,
+          buf      = buf,
           callback = vim.lsp.buf.clear_references,
         })
       end
@@ -56,6 +56,12 @@ local function setup_diagnostics()
     underline        = true,
     update_in_insert = false,
     severity_sort    = true,
+    -- applies to the built-in [d / ]d (0.11+); `float = true` is deprecated in 0.12
+    jump = {
+      on_jump = function(diagnostic)
+        if diagnostic then vim.diagnostic.open_float() end
+      end,
+    },
     float = {
       focusable = false,
       style     = "minimal",
@@ -66,15 +72,8 @@ local function setup_diagnostics()
     },
   })
 
-  -- Diagnostic navigation (vim.diagnostic.goto_prev/next are deprecated in 0.11)
   local map = vim.keymap.set
   map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Open diagnostic float" })
-  map("n", "[d", function()
-    vim.diagnostic.jump({ count = -1, float = true })
-  end, { desc = "Prev diagnostic" })
-  map("n", "]d", function()
-    vim.diagnostic.jump({ count = 1, float = true })
-  end, { desc = "Next diagnostic" })
   map("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Diagnostic loclist" })
 end
 

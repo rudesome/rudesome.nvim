@@ -19,7 +19,7 @@ local function setup_gitsigns()
     on_attach           = function(bufnr)
       local gs  = package.loaded.gitsigns
       local map = vim.keymap.set
-      local buf = { buffer = bufnr }
+      local buf = { buf = bufnr }
 
       -- Navigation
       map("n", "]h", function()

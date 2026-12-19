@@ -10,7 +10,7 @@ local function init()
     group    = vim.api.nvim_create_augroup("floaterm_keymaps", { clear = true }),
     pattern  = "floaterm",
     callback = function()
-      vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { buffer = true, desc = "Floaterm: normal mode" })
+      vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { buf = true, desc = "Floaterm: normal mode" })
     end,
   })
 
