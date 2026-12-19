@@ -44,17 +44,6 @@ in rec {
         nvim-treesitter-context
         nvim-treesitter.withAllGrammars
 
-        # completion
-        cmp-buffer
-        cmp-cmdline
-        cmp-nvim-lsp
-        cmp-path
-        friendly-snippets
-        lspkind-nvim
-        luasnip
-        cmp_luasnip
-        nvim-cmp
-
         # telescope
         plenary-nvim
         telescope-nvim

@@ -78,11 +78,6 @@ local function setup_diagnostics()
 end
 
 local function setup_servers()
-  local ok_cmp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
-  if ok_cmp then
-    vim.lsp.config("*", { capabilities = cmp_lsp.default_capabilities() })
-  end
-
   local language_servers = {
     bashls     = {},
     cssls      = {},

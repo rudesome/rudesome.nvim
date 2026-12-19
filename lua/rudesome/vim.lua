@@ -46,7 +46,7 @@ local function set_options()
   opt.clipboard      = "unnamedplus"
 
   -- Completion
-  opt.completeopt    = { "menu", "menuone", "noselect" }
+  opt.completeopt    = { "menuone", "noselect", "popup" } -- popup: LSP docs beside the menu
   opt.shortmess:append("c")
 
   -- Misc

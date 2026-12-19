@@ -1,111 +1,62 @@
+-- Built-in completion (0.12): LSP buffers use vim.lsp.completion, other buffers
+-- use 'autocomplete' on buffer words, the cmdline uses wildtrigger().
 local function init()
-  local cmp     = require("cmp")
-  local luasnip = require("luasnip")
-  local lspkind = require("lspkind")
+  local map = vim.keymap.set
 
-  require("luasnip.loaders.from_vscode").lazy_load()
+  vim.o.autocomplete = true
 
-  local function has_words_before()
-    local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-    return col ~= 0
-      and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%S") ~= nil
-  end
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group    = vim.api.nvim_create_augroup("rudesome.completion", { clear = true }),
+    callback = function(args)
+      local client = vim.lsp.get_client_by_id(args.data.client_id)
+      if not client or not client:supports_method("textDocument/completion") then
+        return
+      end
+      -- 'autocomplete' + the async LSP omnifunc fight over the menu, so LSP owns it here
+      vim.bo[args.buf].autocomplete = false
 
-  vim.api.nvim_set_hl(0, "CmpGhostText", { link = "Comment", default = true })
+      -- trigger on every keyword char, not only the server's triggerCharacters
+      local provider = client.server_capabilities.completionProvider
+      local chars = vim.deepcopy(provider.triggerCharacters or {})
+      for c in ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"):gmatch(".") do
+        table.insert(chars, c)
+      end
+      provider.triggerCharacters = chars
 
-  cmp.setup({
-    snippet = {
-      expand = function(args)
-        luasnip.lsp_expand(args.body)
-      end,
-    },
-
-    window = {
-      completion    = cmp.config.window.bordered(),
-      documentation = cmp.config.window.bordered(),
-    },
-
-    -- Mappings
-    mapping = cmp.mapping.preset.insert({
-      -- Tab / S-Tab: cycle through items or expand/jump snippets
-      ["<Tab>"] = cmp.mapping(function(fallback)
-        if cmp.visible() then
-          cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
-        elseif luasnip.expand_or_locally_jumpable() then
-          luasnip.expand_or_jump()
-        elseif has_words_before() then
-          cmp.complete()
-        else
-          fallback()
-        end
-      end, { "i", "s" }),
-
-      ["<S-Tab>"] = cmp.mapping(function(fallback)
-        if cmp.visible() then
-          cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
-        elseif luasnip.locally_jumpable(-1) then
-          luasnip.jump(-1)
-        else
-          fallback()
-        end
-      end, { "i", "s" }),
-
-      -- Scroll docs
-      ["<C-b>"] = cmp.mapping.scroll_docs(-4),
-      ["<C-f>"] = cmp.mapping.scroll_docs(4),
-
-      -- Explicitly open completion menu
-      ["<C-Space>"] = cmp.mapping.complete(),
-
-      -- Abort
-      ["<C-e>"] = cmp.mapping.abort(),
-
-      -- Confirm (select = false: only confirm explicitly selected item)
-      ["<CR>"] = cmp.mapping.confirm({ select = false }),
-    }),
-
-    -- Sources (ordered by priority)
-    sources = cmp.config.sources({
-      { name = "nvim_lsp",               priority = 1000 },
-      { name = "luasnip",                priority = 750  },
-      { name = "path",                   priority = 400  },
-    }, {
-      { name = "buffer",   keyword_length = 4, priority = 200 },
-    }),
-
-    -- Formatting
-    formatting = {
-      format = lspkind.cmp_format({
-        mode     = "symbol_text",
-        maxwidth = 50,
-        ellipsis_char = "…",
-        menu = {
-          nvim_lsp = "[LSP]",
-          luasnip  = "[Snip]",
-          path     = "[Path]",
-          buffer   = "[Buf]",
-        },
-      }),
-    },
-
-    -- Misc
-    experimental = {
-      ghost_text = { hl_group = "CmpGhostText" },
-    },
+      vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+      map("i", "<C-Space>", vim.lsp.completion.get, { buf = args.buf, desc = "LSP completion" })
+    end,
   })
 
-  cmp.setup.cmdline({ "/", "?" }, {
-    mapping = cmp.mapping.preset.cmdline(),
-    sources = { { name = "buffer" } },
-  })
+  -- Tab / S-Tab: cycle the menu, else jump in an active snippet, else a literal tab
+  map({ "i", "s" }, "<Tab>", function()
+    if vim.fn.pumvisible() == 1 then return "<C-n>" end
+    if vim.snippet.active({ direction = 1 }) then return "<Cmd>lua vim.snippet.jump(1)<CR>" end
+    return "<Tab>"
+  end, { expr = true, desc = "Next completion / snippet jump" })
 
-  cmp.setup.cmdline(":", {
-    mapping = cmp.mapping.preset.cmdline(),
-    sources = cmp.config.sources(
-      { { name = "path" } },
-      { { name = "cmdline" } }
-    ),
+  map({ "i", "s" }, "<S-Tab>", function()
+    if vim.fn.pumvisible() == 1 then return "<C-p>" end
+    if vim.snippet.active({ direction = -1 }) then return "<Cmd>lua vim.snippet.jump(-1)<CR>" end
+    return "<S-Tab>"
+  end, { expr = true, desc = "Prev completion / snippet jump" })
+
+  -- <CR> only accepts an explicitly selected item (<C-y> also expands LSP snippets / edits)
+  map("i", "<CR>", function()
+    if vim.fn.pumvisible() == 0 then return "<CR>" end
+    return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<C-y>" or "<C-e><CR>"
+  end, { expr = true, desc = "Accept selected completion" })
+
+  -- Cmdline autocompletion for : / ?
+  vim.o.wildmode = "noselect:lastused,full"
+  vim.api.nvim_create_autocmd("CmdlineChanged", {
+    group    = vim.api.nvim_create_augroup("rudesome.cmdline_complete", { clear = true }),
+    pattern  = { ":", "/", "?" },
+    callback = function() vim.fn.wildtrigger() end,
   })
+  -- keep <Up>/<Down> as history navigation while the wildmenu is open
+  map("c", "<Up>", function() return vim.fn.wildmenumode() == 1 and "<C-e><Up>" or "<Up>" end, { expr = true })
+  map("c", "<Down>", function() return vim.fn.wildmenumode() == 1 and "<C-e><Down>" or "<Down>" end, { expr = true })
 end
 
 return { init = init }
