@@ -105,7 +105,7 @@ local function setup_servers()
         Lua = {
           runtime     = { version = "LuaJIT" },
           workspace   = {
-            library          = { vim.env.VIMRUNTIME },
+            library          = { vim.env.VIMRUNTIME, "${3rd}/luv/library" },
             checkThirdParty  = false,
           },
           telemetry   = { enable = false },

@@ -1,7 +1,6 @@
 local MAX_FILESIZE = 500 * 1024 -- 500 KB
 
 local function file_too_large(buf)
-  ---@diagnostic disable-next-line: undefined-field
   local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(buf))
   return ok and stats and stats.size and stats.size > MAX_FILESIZE
 end
