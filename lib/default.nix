@@ -14,15 +14,10 @@ in rec {
   in
     pkgs.vimUtils.buildVimPlugin {
       pname = "compile-mode";
-      version = "5.16.0";
+      version = "latest-${inputs.compile-mode.shortRev}";
       doCheck = true;
       dependencies = with pkgs.vimPlugins; [plenary-nvim];
-      src = pkgs.fetchFromGitHub {
-        owner = "ej-shafran";
-        repo = "compile-mode.nvim";
-        rev = "v5.16.0";
-        hash = "sha256-rVDVo734ig5eNsJ2/vMGllxOcgvJvI3tw6ApOZ6sl3o=";
-      };
+      src = inputs.compile-mode;
     };
 
   mkVimPlugin = {system}: let

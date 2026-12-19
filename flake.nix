@@ -3,11 +3,17 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # upstream's `latest` branch tracks the newest release tag; Renovate lockFileMaintenance bumps it
+    compile-mode = {
+      url = "github:ej-shafran/compile-mode.nvim/latest";
+      flake = false;
+    };
   };
 
   outputs = {
     self,
     nixpkgs,
+    ...
   }: let
     forAllSystems = nixpkgs.lib.genAttrs ["aarch64-darwin" "x86_64-linux"];
   in {

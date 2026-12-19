@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "compile-mode": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790158214,
+        "narHash": "sha256-rVDVo734ig5eNsJ2/vMGllxOcgvJvI3tw6ApOZ6sl3o=",
+        "owner": "ej-shafran",
+        "repo": "compile-mode.nvim",
+        "rev": "0c91728af9e8433ec1beb99f51e6264df7ab3ee6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ej-shafran",
+        "ref": "latest",
+        "repo": "compile-mode.nvim",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797538450,
@@ -18,6 +35,7 @@
     },
     "root": {
       "inputs": {
+        "compile-mode": "compile-mode",
         "nixpkgs": "nixpkgs"
       }
     }
