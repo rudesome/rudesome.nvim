@@ -8,6 +8,7 @@ local modules = {
   "rudesome.completion",
   "rudesome.floaterm",
   "rudesome.extras",
+  "rudesome.keylog", -- temporary: workflow analysis
 }
 
 local function init()
