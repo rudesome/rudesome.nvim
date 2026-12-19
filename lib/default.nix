@@ -57,7 +57,6 @@ in rec {
         # extras
         compile-mode
         gitsigns-nvim
-        harpoon2
         lualine-nvim
         nvim-colorizer-lua
         nvim-web-devicons
