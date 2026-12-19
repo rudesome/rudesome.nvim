@@ -88,10 +88,14 @@ local function set_autocmds()
   api.nvim_create_autocmd("BufWritePre", {
     group    = api.nvim_create_augroup("trim_whitespace", { clear = true }),
     pattern  = "*",
-    callback = function()
-      local pos = api.nvim_win_get_cursor(0)
-      vim.cmd([[%s/\s\+$//e]])
-      api.nvim_win_set_cursor(0, pos)
+    callback = function(args)
+      -- markdown uses two trailing spaces as a hard line break
+      if not vim.bo[args.buf].modifiable or vim.bo[args.buf].filetype == "markdown" then
+        return
+      end
+      local view = vim.fn.winsaveview()
+      vim.cmd([[keeppatterns %s/\s\+$//e]])
+      vim.fn.winrestview(view)
     end,
   })
 
@@ -99,7 +103,9 @@ local function set_autocmds()
   api.nvim_create_autocmd("VimResized", {
     group    = api.nvim_create_augroup("equalize_splits", { clear = true }),
     callback = function()
+      local tab = api.nvim_get_current_tabpage()
       vim.cmd("tabdo wincmd =")
+      api.nvim_set_current_tabpage(tab)
     end,
   })
 end
@@ -122,17 +128,17 @@ local function set_keymaps()
   map("n", "<C-u>", "<C-u>zz", { desc = "Half-page up (centered)" })
 
   -- Move selected lines up/down in visual mode
-  map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-  map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+  map("x", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+  map("x", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 
   -- Yank helpers (ThePrimeagen-style)
   map("n", "<leader>y", '"+y', { desc = "Yank to system clipboard" })
-  map("v", "<leader>y", '"+y', { desc = "Yank selection to system clipboard" })
+  map("x", "<leader>y", '"+y', { desc = "Yank selection to system clipboard" })
   map("n", "<leader>Y", 'gg"+yG', { desc = "Yank whole file to system clipboard" })
 
   -- Delete to black hole register (don't pollute yank register)
   map("n", "<leader>d", '"_d', { desc = "Delete to void" })
-  map("v", "<leader>d", '"_d', { desc = "Delete selection to void" })
+  map("x", "<leader>d", '"_d', { desc = "Delete selection to void" })
 
   -- Buffer management
   map("n", "<leader>bd", "<CMD>bdelete<CR>", { desc = "Delete buffer" })
@@ -140,8 +146,8 @@ local function set_keymaps()
   map("n", "<leader>bp", "<CMD>bprevious<CR>", { desc = "Prev buffer" })
 
   -- Stay in indent mode after tab in visual
-  map("v", "<", "<gv", { desc = "Indent left and reselect" })
-  map("v", ">", ">gv", { desc = "Indent right and reselect" })
+  map("x", "<", "<gv", { desc = "Indent left and reselect" })
+  map("x", ">", ">gv", { desc = "Indent right and reselect" })
 end
 
 local function init()
