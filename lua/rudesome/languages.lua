@@ -110,7 +110,6 @@ local function setup_servers()
             checkThirdParty  = false,
           },
           telemetry   = { enable = false },
-          format      = { enable = false }, -- let stylua handle formatting
         },
       },
     },
