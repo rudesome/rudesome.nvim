@@ -9,8 +9,8 @@ local function init()
   vim.api.nvim_create_autocmd("FileType", {
     group    = vim.api.nvim_create_augroup("floaterm_keymaps", { clear = true }),
     pattern  = "floaterm",
-    callback = function()
-      vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { buf = true, desc = "Floaterm: normal mode" })
+    callback = function(args)
+      vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { buf = args.buf, desc = "Floaterm: normal mode" })
     end,
   })
 
@@ -19,7 +19,7 @@ local function init()
     local w = opts.width or 0.9
     local h = opts.height or 0.9
     return string.format(
-      "<CMD>FloatermNew --autoclose=2 --height=%s --width=%s %s<CR>",
+      "<CMD>FloatermNew --autoclose=always --height=%s --width=%s %s<CR>",
       h, w, prog
     )
   end
