@@ -1,9 +1,13 @@
-{inputs}: rec {
-  mkPkgs = {system}:
+{inputs}: let
+  inherit (inputs.nixpkgs) lib;
+  # one nixpkgs instance per system, shared by every mk* call (attrset values are lazy and memoized)
+  pkgsFor = lib.genAttrs lib.systems.flakeExposed (system:
     import inputs.nixpkgs {
       inherit system;
-      config.allowUnfree = true;
-    };
+      config.allowUnfree = true; # terraform
+    });
+in rec {
+  mkPkgs = {system}: pkgsFor.${system};
 
   mkCompileMode = {system}: let
     pkgs = mkPkgs {inherit system;};
@@ -135,11 +139,11 @@
     };
 
   mkHomeManager = {system}: let
-    extraConfig = mkExtraConfig;
     extraPackages = mkExtraPackages {inherit system;};
     plugins = mkNeovimPlugins {inherit system;};
   in {
-    inherit extraConfig extraPackages plugins;
+    inherit extraPackages plugins;
+    initLua = "require 'rudesome'.init()";
     defaultEditor = true;
     enable = true;
     withNodeJs = false;
