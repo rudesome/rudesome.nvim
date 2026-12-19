@@ -6,13 +6,17 @@ g.mapleader      = " "
 g.maplocalleader = " "
 
 local function set_options()
+  -- experimental 0.12 message/cmdline UI (no "Press ENTER" prompts)
+  require("vim._core.ui2").enable({})
+
   -- UI
+  opt.winborder      = "rounded" -- default border for every floating window
   opt.number         = true
   opt.relativenumber = true
   opt.signcolumn     = "yes" -- always show; avoids layout shift
   opt.colorcolumn    = "80"
   opt.cursorline     = true
-  opt.termguicolors  = true -- required by colorizer (and true-color themes)
+  opt.termguicolors  = true -- colorizer errors without it; auto-detection misses some terminals
   opt.showmode       = false -- lualine already shows the mode
   opt.wrap           = false
   opt.scrolloff      = 12
@@ -48,9 +52,6 @@ local function set_options()
   -- Completion
   opt.completeopt    = { "menuone", "noselect", "popup" } -- popup: LSP docs beside the menu
   opt.shortmess:append("c")
-
-  -- Misc
-  opt.secure       = true
 
   -- Whitespace indicators
   opt.list         = true

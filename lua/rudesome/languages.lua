@@ -65,7 +65,6 @@ local function setup_diagnostics()
     float = {
       focusable = false,
       style     = "minimal",
-      border    = "rounded",
       source    = true,
       header    = "",
       prefix    = "",

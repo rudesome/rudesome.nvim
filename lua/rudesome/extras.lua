@@ -79,17 +79,13 @@ local function setup_harpoon()
 end
 
 local function setup_colorizer()
+  -- defaults: all filetypes, background mode
   require("colorizer").setup({
-    filetypes = { "*" },
-    user_default_options = {
-      RGB      = true,  -- #RGB
-      RRGGBB   = true,  -- #RRGGBB
-      names    = false, -- skip CSS colour names (noisy)
-      RRGGBBAA = true,  -- #RRGGBBAA
-      rgb_fn   = true,  -- CSS rgb() and rgba()
-      hsl_fn   = true,  -- CSS hsl() and hsla()
-      css      = true,  -- enable all CSS features
-      mode     = "background",
+    options = {
+      parsers = {
+        css   = true,               -- hex (all lengths), rgb(), hsl(), oklch(), css vars
+        names = { enable = false }, -- skip CSS colour names (noisy)
+      },
     },
   })
 end
