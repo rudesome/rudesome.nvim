@@ -24,7 +24,7 @@ local function init()
     )
   end
 
-  map("n", "<leader>tt", float_cmd("zsh"), { desc = "Floaterm: shell" })
+  map("n", "<leader>tt", float_cmd(vim.o.shell), { desc = "Floaterm: shell" })
   map("n", "<leader>lg", float_cmd("lazygit"), { desc = "Floaterm: lazygit" })
   map("n", "<leader>ld", float_cmd("lazydocker"), { desc = "Floaterm: lazydocker" })
   map("n", "<leader>k9", float_cmd("k9s"), { desc = "Floaterm: k9s" })
