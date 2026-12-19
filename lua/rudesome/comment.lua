@@ -17,18 +17,6 @@ local function init()
   map("n", "<leader>cc", "gcc", { remap = true, desc = "Comment line" })
   map("x", "<leader>cc", "gc", { remap = true, desc = "Comment selection" })
 
-  map("n", "<leader>c<Space>", "gcc", { remap = true, desc = "Toggle comment" })
-  map("x", "<leader>c<Space>", "gc", { remap = true, desc = "Toggle comment (selection)" })
-
-  map("n", "<leader>cu", "gcc", { remap = true, desc = "Uncomment line" })
-  map("x", "<leader>cu", "gc", { remap = true, desc = "Uncomment selection" })
-
-  map("n", "<leader>ci", "gcc", { remap = true, desc = "Invert comment" })
-  map("x", "<leader>ci", "gc", { remap = true, desc = "Invert comment (selection)" })
-
-  map("n", "<leader>cn", "gcc", { remap = true, desc = "Comment line (nested n/a, toggles)" })
-  map("x", "<leader>cn", "gc", { remap = true, desc = "Comment selection (nested n/a, toggles)" })
-
   -- Yank first, then comment
   map("n", "<leader>cy", "yygcc", { remap = true, desc = "Yank line, then comment" })
   map("x", "<leader>cy", "ygvgc", { remap = true, desc = "Yank selection, then comment" })
